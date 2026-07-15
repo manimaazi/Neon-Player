@@ -1,0 +1,446 @@
+<!-- templates/music/player.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .player-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            width: 100%;
+            max-width: 1200px;
+            padding: 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .player-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .player-header h1 {
+            color: #fff;
+            font-size: 28px;
+        }
+        
+        .now-playing {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            align-items: center;
+        }
+        
+        .album-art {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            background: #1a1a1a;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 2px solid rgba(0, 255, 255, 0.2);
+        }
+        
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .album-art .no-art {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            font-size: 60px;
+        }
+        
+        .track-info {
+            flex: 1;
+        }
+        
+        .track-info h2 {
+            color: #fff;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .track-info .artist {
+            color: #00ffff;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .track-info .album {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .audio-controls {
+            width: 100%;
+        }
+        
+        audio {
+            width: 100%;
+            margin: 10px 0;
+            background: #1a1a1a;
+            border-radius: 50px;
+        }
+        
+        .custom-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .custom-controls button {
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            color: #fff;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s;
+        }
+        
+        .custom-controls button:hover {
+            transform: scale(1.05);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: #1a1a1a;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            margin: 10px 0;
+        }
+        
+        .progress-bar .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #ff00ff);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.1s;
+        }
+        
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .playlist-section {
+            margin-top: 30px;
+        }
+        
+        .playlist-section h3 {
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        
+        .song-list {
+            display: grid;
+            gap: 8px;
+        }
+        
+        .song-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .song-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .song-item.active {
+            background: rgba(0, 255, 255, 0.1);
+            border-left-color: #00ffff;
+        }
+        
+        .song-item .song-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            background: #1a1a1a;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .song-item .song-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .song-item .song-info {
+            flex: 1;
+        }
+        
+        .song-item .song-info .title {
+            color: #fff;
+            font-weight: 500;
+        }
+        
+        .song-item .song-info .artist {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .song-item .duration {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .song-item .play-count {
+            color: #00ffff;
+            font-size: 12px;
+            opacity: 0.5;
+        }
+        
+        .debug-info {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            font-family: monospace;
+        }
+        
+        @media (max-width: 768px) {
+            .now-playing {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .album-art {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <div class="player-header">
+            <h1>🎵 Music Player</h1>
+            <p style="color: #666;">{{ songs.count }} songs available</p>
+        </div>
+        
+        <div class="now-playing">
+            <div class="album-art">
+                {% if current_song and current_song.cover_art %}
+                    <img src="{{ current_song.cover_art.url }}" alt="{{ current_song.title }}">
+                {% else %}
+                    <div class="no-art">🎵</div>
+                {% endif %}
+            </div>
+            
+            <div class="track-info">
+                <h2>{{ current_song.title|default:"No song selected" }}</h2>
+                <p class="artist">{{ current_song.artist|default:"Unknown Artist" }}</p>
+                <p class="album">{{ current_song.album|default:"No Album" }}</p>
+                
+                <div class="audio-controls">
+                    {% if current_song %}
+                        <audio style="display: none;" id="audioPlayer" controls autoplay preload="metadata">
+                            <source src="{{ current_song.audio_file.url }}" type="audio/mpeg">
+                            <source src="{{ current_song.audio_file.url }}" type="audio/wav">
+                            <source src="{{ current_song.audio_file.url }}" type="audio/ogg">
+                            Your browser does not support the audio element.
+                        </audio>
+                        
+                        <div class="custom-controls">
+                            <button onclick="document.getElementById('audioPlayer').play()">▶ Play</button>
+                            <button onclick="document.getElementById('audioPlayer').pause()">⏸ Pause</button>
+                            <button onclick="document.getElementById('audioPlayer').currentTime = 0">⟳ Restart</button>
+                        </div>
+                        
+                        <div class="progress-bar" id="progressBar">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                        <div class="time-display">
+                            <span id="currentTime">00:00</span>
+                            <span id="totalTime">{{ current_song.get_duration_formatted }}</span>
+                        </div>
+                        
+                        <!-- Debug Information
+                        <div class="debug-info">
+                            <strong>Debug Info:</strong><br>
+                            Song ID: {{ current_song.id }}<br>
+                            Title: {{ current_song.title }}<br>
+                            File: {{ current_song.audio_file.name }}<br>
+                            URL: {{ current_song.audio_file.url }}<br>
+                            File exists: {% if current_song.audio_file.storage.exists %}✅ Yes{% else %}❌ No{% endif %}<br>
+                            Duration: {{ current_song.duration }} seconds<br>
+                            Play Count: {{ current_song.play_count }}
+                        </div> -->
+                    {% else %}
+                        <p style="color: #666; text-align: center; padding: 20px 0;">
+                            No song selected. Click a song below to play.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="playlist-section">
+            <h3>📋 Playlist ({{ songs.count }})</h3>
+            <div class="song-list">
+                {% for song in songs %}
+                    <div class="song-item {% if current_song and current_song.id == song.id %}active{% endif %}"
+                         onclick="window.location.href='{% url 'Player:player_song' song.id %}'">
+                        <div class="song-thumb">
+                            {% if song.cover_art %}
+                                <img src="{{ song.cover_art.url }}" alt="{{ song.title }}">
+                            {% else %}
+                                🎵
+                            {% endif %}
+                        </div>
+                        <div class="song-info">
+                            <div class="title">{{ song.title }}</div>
+                            <div class="artist">{{ song.artist|default:"Unknown" }}</div>
+                        </div>
+                        <div class="duration">{{ song.get_duration_formatted }}</div>
+                        <div class="play-count">▶ {{ song.play_count }}</div>
+                    </div>
+                {% empty %}
+                    <p style="text-align: center; color: #666; padding: 40px 0;">
+                        No songs uploaded yet. <a href="/admin/Player/music/add/" style="color:#00ffff;">Add one now</a>
+                    </p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const audio = document.getElementById('audioPlayer');
+        const progress = document.getElementById('progress');
+        const currentTimeDisplay = document.getElementById('currentTime');
+        
+        if (audio) {
+            // Log audio events for debugging
+            audio.addEventListener('loadstart', function() {
+                console.log('Loading started');
+            });
+            
+            audio.addEventListener('loadedmetadata', function() {
+                console.log('Metadata loaded');
+                console.log('Duration:', this.duration);
+                document.getElementById('totalTime').textContent = formatTime(this.duration);
+            });
+            
+            audio.addEventListener('canplay', function() {
+                console.log('Can play');
+            });
+            
+            audio.addEventListener('error', function(e) {
+                console.error('Audio error:', e);
+                console.error('Error code:', this.error ? this.error.code : 'unknown');
+                console.error('Error message:', this.error ? this.error.message : 'unknown');
+            });
+            
+            audio.addEventListener('timeupdate', function() {
+                if (this.duration) {
+                    const percent = (this.currentTime / this.duration) * 100;
+                    progress.style.width = percent + '%';
+                    currentTimeDisplay.textContent = formatTime(this.currentTime);
+                }
+            });
+            
+            document.getElementById('progressBar').addEventListener('click', function(e) {
+                if (audio.duration) {
+                    const rect = this.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width;
+                    audio.currentTime = x * audio.duration;
+                }
+            });
+            
+            let playCounted = false;
+            audio.addEventListener('play', function() {
+                if (!playCounted && {{ current_song.id|default:'null' }}) {
+                    playCounted = true;
+                    fetch('{% url "Player:increment_play" %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            song_id: {{ current_song.id|default:'null' }}
+                        })
+                    }).then(response => response.json())
+                      .then(data => console.log('Play count updated:', data))
+                      .catch(error => console.error('Error updating play count:', error));
+                }
+            });
+        }
+        
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Check if audio element exists and works
+        console.log('Audio element:', audio);
+        if (audio) {
+            console.log('Audio src:', audio.src);
+            console.log('Audio readyState:', audio.readyState);
+        }
+    </script>
+</body>
+</html>
